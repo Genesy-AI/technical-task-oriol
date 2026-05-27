@@ -106,7 +106,7 @@ export const MessageTemplateModal: FC<MessageTemplateModalProps> = ({
     }
   }, [isOpen, handleClose])
 
-  const availableFields = ['firstName', 'lastName', 'email', 'jobTitle', 'companyName', 'countryCode']
+  const availableFields = ['firstName', 'lastName', 'email', 'jobTitle', 'companyName', 'countryCode', 'phoneNumber', 'yearsInRole', 'linkedinUrl']
 
   const insertField = (field: string) => {
     if (textareaRef.current) {
@@ -174,7 +174,7 @@ export const MessageTemplateModal: FC<MessageTemplateModalProps> = ({
                   id="message-template"
                   value={template}
                   onChange={(e) => setTemplate(e.target.value)}
-                  placeholder="Enter your message template here. Use {fieldName} to insert dynamic values.&#10;&#10;Example: Hi {firstName}, I noticed you work at {companyName} as a {jobTitle}. Would you be interested in..."
+                  placeholder="Enter your message template here. Use {fieldName} to insert dynamic values.&#10;&#10;Example: Hi {firstName}, I noticed you work at {companyName} as a {jobTitle} for {yearsInRole} years. Would you be interested in..."
                   className="w-full h-32 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none"
                   required
                 />

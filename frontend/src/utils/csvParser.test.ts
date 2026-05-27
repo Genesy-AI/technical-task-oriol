@@ -52,8 +52,8 @@ John Doe john@example.com`
   })
 
   it('should parse valid CSV with all required fields', () => {
-    const csv = `firstName,lastName,email,jobTitle,countryCode,companyName
-John,Doe,john.doe@example.com,Developer,US,Tech Corp`
+    const csv = `firstName,lastName,email,jobTitle,countryCode,companyName,phoneNumber,yearsInRole,linkedinUrl
+John,Doe,john.doe@example.com,Developer,US,Tech Corp,+1-555-1234,5,https://linkedin.com/in/johndoe`
 
     const result = parseCsv(csv)
 
@@ -65,6 +65,9 @@ John,Doe,john.doe@example.com,Developer,US,Tech Corp`
       jobTitle: 'Developer',
       countryCode: 'US',
       companyName: 'Tech Corp',
+      phoneNumber: '+1-555-1234',
+      yearsInRole: 5,
+      linkedinUrl: 'https://linkedin.com/in/johndoe',
       isValid: true,
       errors: [],
       rowIndex: 2,
@@ -131,8 +134,8 @@ Jane,Smith,jane@example.com`
   })
 
   it('should handle case-insensitive headers', () => {
-    const csv = `FIRSTNAME,LASTNAME,EMAIL,JOBTITLE,COUNTRYCODE,COMPANYNAME
-John,Doe,john@example.com,Developer,US,Tech Corp`
+    const csv = `FIRSTNAME,LASTNAME,EMAIL,JOBTITLE,COUNTRYCODE,COMPANYNAME,PHONENUMBER,YEARSINROLE,LINKEDINURL
+John,Doe,john@example.com,Developer,US,Tech Corp,+1-555-1234,5,https://linkedin.com/in/johndoe`
 
     const result = parseCsv(csv)
 
@@ -318,5 +321,53 @@ John,Doe,john@example.com,`
     expect(result[0].errors).toContain('First name is required')
     expect(result[0].errors).toContain('Invalid email format')
     expect(result[0].errors).toContain('Invalid country code: "XXX"')
+  })
+})
+
+describe('parseCsv new field handling', () => {
+  it('should parse phoneNumber from CSV', () => {
+    const csv = `firstName,lastName,email,phoneNumber
+John,Doe,john@example.com,+1-555-1234`
+
+    const result = parseCsv(csv)
+
+    expect(result).toHaveLength(1)
+    expect(result[0].phoneNumber).toBe('+1-555-1234')
+    expect(result[0].isValid).toBe(true)
+  })
+
+  it('should parse yearsInRole as number from CSV', () => {
+    const csv = `firstName,lastName,email,yearsInRole
+John,Doe,john@example.com,7`
+
+    const result = parseCsv(csv)
+
+    expect(result).toHaveLength(1)
+    expect(result[0].yearsInRole).toBe(7)
+    expect(typeof result[0].yearsInRole).toBe('number')
+    expect(result[0].isValid).toBe(true)
+  })
+
+  it('should parse linkedinUrl from CSV', () => {
+    const csv = `firstName,lastName,email,linkedinUrl
+John,Doe,john@example.com,https://linkedin.com/in/johndoe`
+
+    const result = parseCsv(csv)
+
+    expect(result).toHaveLength(1)
+    expect(result[0].linkedinUrl).toBe('https://linkedin.com/in/johndoe')
+    expect(result[0].isValid).toBe(true)
+  })
+
+  it('should leave new fields as undefined when missing', () => {
+    const csv = `firstName,lastName,email
+John,Doe,john@example.com`
+
+    const result = parseCsv(csv)
+
+    expect(result).toHaveLength(1)
+    expect(result[0].phoneNumber).toBeUndefined()
+    expect(result[0].yearsInRole).toBeUndefined()
+    expect(result[0].linkedinUrl).toBeUndefined()
   })
 })

@@ -9,6 +9,9 @@ describe('generateMessageFromTemplate', () => {
     jobTitle: 'Software Engineer',
     companyName: 'Tech Corp',
     countryCode: 'US',
+    phoneNumber: '+1-555-1234',
+    yearsInRole: 5,
+    linkedinUrl: 'https://linkedin.com/in/johndoe',
   }
 
   const partialLead: Lead = {
@@ -18,6 +21,9 @@ describe('generateMessageFromTemplate', () => {
     jobTitle: undefined,
     companyName: '',
     countryCode: 'CA',
+    phoneNumber: null,
+    yearsInRole: null,
+    linkedinUrl: '',
   }
 
   const minimalLead: Lead = {
@@ -49,6 +55,14 @@ describe('generateMessageFromTemplate', () => {
       const result = generateMessageFromTemplate(template, fullLead)
       expect(result).toBe(
         'Name: John Doe, Email: john.doe@example.com, Job: Software Engineer at Tech Corp, Country: US'
+      )
+    })
+
+    it('should replace new fields in template', () => {
+      const template = 'Contact {firstName} at {phoneNumber}, {yearsInRole} years exp, LinkedIn: {linkedinUrl}'
+      const result = generateMessageFromTemplate(template, fullLead)
+      expect(result).toBe(
+        'Contact John at +1-555-1234, 5 years exp, LinkedIn: https://linkedin.com/in/johndoe'
       )
     })
 
@@ -100,6 +114,20 @@ describe('generateMessageFromTemplate', () => {
       const template = 'Hello {firstName}, your last name is {lastName}'
       expect(() => generateMessageFromTemplate(template, minimalLead)).toThrow(
         'Missing required field: lastName'
+      )
+    })
+
+    it('should throw error when new optional field is null', () => {
+      const template = 'Call {firstName} at {phoneNumber}'
+      expect(() => generateMessageFromTemplate(template, partialLead)).toThrow(
+        'Missing required field: phoneNumber'
+      )
+    })
+
+    it('should throw error when new optional field is empty', () => {
+      const template = 'LinkedIn: {linkedinUrl}'
+      expect(() => generateMessageFromTemplate(template, partialLead)).toThrow(
+        'Missing required field: linkedinUrl'
       )
     })
   })

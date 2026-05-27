@@ -23,7 +23,7 @@ app.use(function (req, res, next) {
 })
 
 app.post('/leads', async (req: Request, res: Response) => {
-  const { name, lastName, email } = req.body
+  const { name, lastName, email, jobTitle, countryCode, companyName, phoneNumber, yearsInRole, linkedinUrl } = req.body
 
   if (!name || !lastName || !email) {
     return res.status(400).json({ error: 'firstName, lastName, and email are required' })
@@ -34,6 +34,12 @@ app.post('/leads', async (req: Request, res: Response) => {
       firstName: String(name),
       lastName: String(lastName),
       email: String(email),
+      jobTitle: jobTitle ? String(jobTitle) : null,
+      countryCode: countryCode ? String(countryCode) : null,
+      companyName: companyName ? String(companyName) : null,
+      phoneNumber: phoneNumber ? String(phoneNumber) : null,
+      yearsInRole: yearsInRole != null ? Number(yearsInRole) : null,
+      linkedinUrl: linkedinUrl ? String(linkedinUrl) : null,
     },
   })
   res.json(lead)
@@ -57,7 +63,7 @@ app.get('/leads', async (req: Request, res: Response) => {
 
 app.patch('/leads/:id', async (req: Request, res: Response) => {
   const { id } = req.params
-  const { name, email } = req.body
+  const { name, email, jobTitle, countryCode, companyName, phoneNumber, yearsInRole, linkedinUrl } = req.body
   const lead = await prisma.lead.update({
     where: {
       id: Number(id),
@@ -65,6 +71,12 @@ app.patch('/leads/:id', async (req: Request, res: Response) => {
     data: {
       firstName: String(name),
       email: String(email),
+      jobTitle: jobTitle !== undefined ? (jobTitle ? String(jobTitle) : null) : undefined,
+      countryCode: countryCode !== undefined ? (countryCode ? String(countryCode) : null) : undefined,
+      companyName: companyName !== undefined ? (companyName ? String(companyName) : null) : undefined,
+      phoneNumber: phoneNumber !== undefined ? (phoneNumber ? String(phoneNumber) : null) : undefined,
+      yearsInRole: yearsInRole !== undefined ? (yearsInRole != null ? Number(yearsInRole) : null) : undefined,
+      linkedinUrl: linkedinUrl !== undefined ? (linkedinUrl ? String(linkedinUrl) : null) : undefined,
     },
   })
   res.json(lead)
@@ -237,6 +249,9 @@ app.post('/leads/bulk', async (req: Request, res: Response) => {
             jobTitle: lead.jobTitle ? lead.jobTitle.trim() : null,
             countryCode: lead.countryCode ? lead.countryCode.trim() : null,
             companyName: lead.companyName ? lead.companyName.trim() : null,
+            phoneNumber: lead.phoneNumber ? lead.phoneNumber.trim() : null,
+            yearsInRole: lead.yearsInRole != null ? Number(lead.yearsInRole) : null,
+            linkedinUrl: lead.linkedinUrl ? lead.linkedinUrl.trim() : null,
           },
         })
         importedCount++
