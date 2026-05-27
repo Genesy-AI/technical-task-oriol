@@ -3,6 +3,7 @@ import express, { Request, Response } from 'express'
 import { Connection, Client } from '@temporalio/client'
 import { verifyEmailWorkflow } from './workflows'
 import { generateMessageFromTemplate } from './utils/messageGenerator'
+import { isValidCountryCode } from './utils/countryCodes'
 import { runTemporalWorker } from './worker'
 const prisma = new PrismaClient()
 const app = express()
@@ -180,7 +181,7 @@ app.post('/leads/bulk', async (req: Request, res: Response) => {
 
   try {
     const validLeads = leads.filter((lead) => {
-      return (
+      const hasRequiredFields =
         lead.firstName &&
         lead.lastName &&
         lead.email &&
@@ -190,7 +191,14 @@ app.post('/leads/bulk', async (req: Request, res: Response) => {
         lead.lastName.trim() &&
         typeof lead.email === 'string' &&
         lead.email.trim()
-      )
+
+      if (!hasRequiredFields) return false
+
+      if (lead.countryCode && typeof lead.countryCode === 'string' && lead.countryCode.trim()) {
+        return isValidCountryCode(lead.countryCode.trim())
+      }
+
+      return true
     })
 
     if (validLeads.length === 0) {

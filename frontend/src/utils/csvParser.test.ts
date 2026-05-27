@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { parseCsv, isValidEmail } from './csvParser'
+import { isValidCountryCode } from './countryCodes'
 
 describe('isValidEmail', () => {
   it('should return true for valid email addresses', () => {
@@ -222,5 +223,100 @@ Jane,Johnson,jane@example.com`
     expect(result[0].lastName).toBe('Doe')
     expect(result[0].email).toBe('john@example.com')
     expect(result[0].isValid).toBe(true)
+  })
+})
+
+describe('isValidCountryCode', () => {
+  it('should return true for valid ISO 3166-1 alpha-2 codes', () => {
+    expect(isValidCountryCode('US')).toBe(true)
+    expect(isValidCountryCode('ES')).toBe(true)
+    expect(isValidCountryCode('FR')).toBe(true)
+    expect(isValidCountryCode('GB')).toBe(true)
+    expect(isValidCountryCode('JP')).toBe(true)
+    expect(isValidCountryCode('TV')).toBe(true)
+    expect(isValidCountryCode('PK')).toBe(true)
+    expect(isValidCountryCode('SM')).toBe(true)
+    expect(isValidCountryCode('HR')).toBe(true)
+    expect(isValidCountryCode('KP')).toBe(true)
+  })
+
+  it('should handle lowercase input', () => {
+    expect(isValidCountryCode('us')).toBe(true)
+    expect(isValidCountryCode('es')).toBe(true)
+    expect(isValidCountryCode('fr')).toBe(true)
+  })
+
+  it('should return false for invalid codes', () => {
+    expect(isValidCountryCode('XXX')).toBe(false)
+    expect(isValidCountryCode('12')).toBe(false)
+    expect(isValidCountryCode('ZZ')).toBe(false)
+    expect(isValidCountryCode('USA')).toBe(false)
+    expect(isValidCountryCode('')).toBe(false)
+    expect(isValidCountryCode('AB')).toBe(false)
+  })
+})
+
+describe('parseCsv country code validation', () => {
+  it('should accept valid country codes', () => {
+    const csv = `firstName,lastName,email,countryCode
+John,Doe,john@example.com,US
+Jane,Smith,jane@example.com,ES`
+
+    const result = parseCsv(csv)
+
+    expect(result).toHaveLength(2)
+    expect(result[0].isValid).toBe(true)
+    expect(result[1].isValid).toBe(true)
+  })
+
+  it('should accept lowercase valid country codes', () => {
+    const csv = `firstName,lastName,email,countryCode
+John,Doe,john@example.com,us`
+
+    const result = parseCsv(csv)
+
+    expect(result).toHaveLength(1)
+    expect(result[0].isValid).toBe(true)
+  })
+
+  it('should reject invalid country codes', () => {
+    const csv = `firstName,lastName,email,countryCode
+John,Doe,john@example.com,XXX
+Jane,Smith,jane@example.com,12
+Bob,Johnson,bob@example.com,ZZ`
+
+    const result = parseCsv(csv)
+
+    expect(result).toHaveLength(3)
+    expect(result[0].isValid).toBe(false)
+    expect(result[0].errors).toContain('Invalid country code: "XXX"')
+    expect(result[1].isValid).toBe(false)
+    expect(result[1].errors).toContain('Invalid country code: "12"')
+    expect(result[2].isValid).toBe(false)
+    expect(result[2].errors).toContain('Invalid country code: "ZZ"')
+  })
+
+  it('should accept empty country code as optional field', () => {
+    const csv = `firstName,lastName,email,countryCode
+John,Doe,john@example.com,`
+
+    const result = parseCsv(csv)
+
+    expect(result).toHaveLength(1)
+    expect(result[0].isValid).toBe(true)
+    expect(result[0].countryCode).toBeUndefined()
+  })
+
+  it('should accumulate country code errors with other errors', () => {
+    const csv = `firstName,lastName,email,countryCode
+,Smith,invalid-email,XXX`
+
+    const result = parseCsv(csv)
+
+    expect(result).toHaveLength(1)
+    expect(result[0].isValid).toBe(false)
+    expect(result[0].errors).toContain('First name is required')
+    expect(result[0].errors).toContain('Invalid email format')
+    expect(result[0].errors).toContain('Invalid country code: "XXX"')
   })
 })
