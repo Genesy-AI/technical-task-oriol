@@ -35,6 +35,29 @@ export const LeadsList: FC = () => {
     }
   })
 
+  const enrichPhoneMutation = useMutation({
+    mutationFn: async (ids: number[]) => api.leads.enrichPhone({ leadIds: ids }),
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ['leads', 'getMany'] })
+      setIsEnrichDropdownOpen(false)
+
+      let message = `Enriched ${data.enrichedCount} phone number${data.enrichedCount !== 1 ? 's' : ''}`
+      if (data.noDataCount > 0) {
+        message += `, ${data.noDataCount} had no data`
+      }
+      if (data.skippedCount > 0) {
+        message += `, ${data.skippedCount} already had phone`
+      }
+      if (data.errors.length > 0) {
+        message += `, ${data.errors.length} failed`
+      }
+      toast.success(message)
+    },
+    onError: () => {
+      toast.error('Failed to enrich phone numbers. Please try again.')
+    },
+  })
+
   const verifyEmailsMutation = useMutation({
     mutationFn: async (ids: number[]) => api.leads.verifyEmails({ leadIds: ids }),
     onSuccess: (data) => {
@@ -156,6 +179,21 @@ export const LeadsList: FC = () => {
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 12H8m8 0a8 8 0 11-16 0 8 8 0 0116 0zm-8 0V4" />
                         </svg>
                         Verify Email
+                      </div>
+                    </button>
+                    <button
+                      onClick={() => {
+                        enrichPhoneMutation.mutate(selectedLeads)
+                        setIsEnrichDropdownOpen(false)
+                      }}
+                      disabled={enrichPhoneMutation.isPending}
+                      className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors disabled:opacity-50"
+                    >
+                      <div className="flex items-center">
+                        <svg className="mr-3 h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                        </svg>
+                        {enrichPhoneMutation.isPending ? 'Enriching...' : 'Enrich Phone'}
                       </div>
                     </button>
                     <button
